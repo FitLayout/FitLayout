@@ -30,7 +30,7 @@ public class ParameterString extends BaseParameter
     
     public ParameterString(String name)
     {
-        this(name, 0, 10);
+        this(name, 0, 255);
     }
 
     public int getMinLength()

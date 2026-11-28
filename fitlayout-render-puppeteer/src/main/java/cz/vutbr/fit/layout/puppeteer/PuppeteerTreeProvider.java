@@ -92,7 +92,7 @@ public class PuppeteerTreeProvider extends BaseArtifactService
     public List<Parameter> defineParams()
     {
         List<Parameter> ret = new ArrayList<>(6);
-        ret.add(new ParameterString("url", 0, 64));
+        ret.add(new ParameterString("url", "The URL of the document to render", 1, 4096));
         ret.add(new ParameterInt("width", 10, 9999));
         ret.add(new ParameterInt("height", 10, 9999));
         ret.add(new ParameterInt("persist", 0, 3));

@@ -261,6 +261,12 @@
 				<version>${logback.version}</version>
 			</dependency>
 			<dependency>
+				<!-- must be managed explicitly: rdf4j-bom pins an older logback-core -->
+				<groupId>ch.qos.logback</groupId>
+				<artifactId>logback-core</artifactId>
+				<version>${logback.version}</version>
+			</dependency>
+			<dependency>
 				<groupId>com.google.code.gson</groupId>
 				<artifactId>gson</artifactId>
 				<version>2.13.2</version>

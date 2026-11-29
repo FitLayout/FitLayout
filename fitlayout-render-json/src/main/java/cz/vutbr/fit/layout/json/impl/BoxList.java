@@ -6,8 +6,6 @@
 package cz.vutbr.fit.layout.json.impl;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -17,6 +15,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cz.vutbr.fit.layout.api.UrlUtils;
 import cz.vutbr.fit.layout.impl.DefaultContentImage;
 import cz.vutbr.fit.layout.json.parser.Attribute;
 import cz.vutbr.fit.layout.json.parser.BoxInfo;
@@ -464,7 +463,7 @@ public class BoxList
         String ssheet = "* { " + css + "}";
         NodeData style = CSSFactory.createNodeData();
         try {
-            StyleSheet sheet = CSSFactory.parseString(ssheet, new URL("http://base.url"));
+            StyleSheet sheet = CSSFactory.parseString(ssheet, UrlUtils.createURL("http://base.url"));
             RuleSet rule = (RuleSet) sheet.get(0);
             for (Declaration d : rule)
             {
@@ -472,7 +471,6 @@ public class BoxList
             }
         } catch (CSSException e) {
             log.error("Couldn't parse inline css: {}", e.getMessage());
-        } catch (MalformedURLException e) {
         } catch (IOException e) {
         }
         return style;

@@ -30,6 +30,7 @@ import org.eclipse.rdf4j.repository.RepositoryResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import cz.vutbr.fit.layout.api.UrlUtils;
 import cz.vutbr.fit.layout.model.Artifact;
 import cz.vutbr.fit.layout.model.Box;
 import cz.vutbr.fit.layout.model.Box.Type;
@@ -72,13 +73,9 @@ public class BoxModelLoader extends ModelLoaderBase implements ModelLoader
             PageInfo info = new PageInfo(pageModel, pageIri);
             URL srcURL;
             try {
-                srcURL = new URL(info.getUrl());
+                srcURL = UrlUtils.toURL(info.getUrl());
             } catch (MalformedURLException e) {
-                try {
-                    srcURL = new URL("http://no/url");
-                } catch (MalformedURLException e1) {
-                    srcURL = null;
-                }
+                srcURL = UrlUtils.createURL("http://no/url");
             }
             RDFPage page = new RDFPage(srcURL);
             info.applyToPage(page);

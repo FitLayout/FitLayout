@@ -23,6 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
 
+import cz.vutbr.fit.layout.api.UrlUtils;
 import cz.vutbr.fit.layout.impl.BaseBoxTreeBuilder;
 import cz.vutbr.fit.layout.model.Box;
 import cz.vutbr.fit.layout.model.Color;
@@ -115,7 +116,7 @@ public class PDFBoxTreeBuilder extends BaseBoxTreeBuilder
 
     public void parse(String urlstring) throws MalformedURLException, IOException, SAXException
     {
-        parse(new URL(urlstring.trim()));
+        parse(UrlUtils.toURL(urlstring.trim()));
     }
     
     public void parse(URL url) throws IOException, SAXException

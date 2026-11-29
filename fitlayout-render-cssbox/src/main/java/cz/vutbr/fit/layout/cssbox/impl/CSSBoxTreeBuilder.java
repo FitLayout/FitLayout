@@ -44,6 +44,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+import cz.vutbr.fit.layout.api.UrlUtils;
 import cz.vutbr.fit.layout.impl.BaseBoxTreeBuilder;
 import cz.vutbr.fit.layout.impl.DefaultBox;
 import cz.vutbr.fit.layout.model.Color;
@@ -214,7 +215,7 @@ public class CSSBoxTreeBuilder extends BaseBoxTreeBuilder
             urlstring.startsWith("ftp:") ||
             urlstring.startsWith("file:"))
         {
-            parse(new URL(urlstring));
+            parse(UrlUtils.toURL(urlstring));
         }
         else if (urlstring.startsWith("list:"))
         {
@@ -395,7 +396,7 @@ public class CSSBoxTreeBuilder extends BaseBoxTreeBuilder
                 line = line.trim();
                 if (!line.isEmpty() && !line.startsWith("#"))
                 {
-                    ret.add(new URL(line));
+                    ret.add(UrlUtils.toURL(line));
                 }
             }
             read.close();

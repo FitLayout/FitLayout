@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 
 import com.google.gson.Gson;
 
+import cz.vutbr.fit.layout.api.UrlUtils;
 import cz.vutbr.fit.layout.impl.BaseBoxTreeBuilder;
 import cz.vutbr.fit.layout.json.parser.InputFile;
 import cz.vutbr.fit.layout.json.parser.MetadataDef;
@@ -62,7 +63,7 @@ public abstract class JSONBoxTreeBuilder extends BaseBoxTreeBuilder
             urlstring.startsWith("ftp:") ||
             urlstring.startsWith("file:"))
         {
-            parse(new URL(urlstring));
+            parse(UrlUtils.toURL(urlstring));
         }
         else if (urlstring.startsWith("json:"))
         {
@@ -95,11 +96,11 @@ public abstract class JSONBoxTreeBuilder extends BaseBoxTreeBuilder
         URL url;
         try {
             if (inputFile.page != null && inputFile.page.url != null)
-                url = new URL(inputFile.page.url);
+                url = UrlUtils.toURL(inputFile.page.url);
             else
-                url = new URL("http://url.not.available");
+                url = UrlUtils.createURL("http://url.not.available");
         } catch (MalformedURLException e) {
-            url = new URL("http://url.not.available");
+            url = UrlUtils.createURL("http://url.not.available");
         }
         parseInputFile(inputFile, url);
     }

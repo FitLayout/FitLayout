@@ -10,6 +10,7 @@ import java.net.URL;
 
 import org.eclipse.rdf4j.model.IRI;
 
+import cz.vutbr.fit.layout.api.UrlUtils;
 import cz.vutbr.fit.layout.model.ContentImage;
 
 /**
@@ -40,7 +41,7 @@ public class RDFContentImage extends RDFContentObject implements ContentImage
     
     public void setUrl(String url) throws MalformedURLException
     {
-        this.url = new URL(url);
+        this.url = UrlUtils.toURL(url);
     }
     
     @Override

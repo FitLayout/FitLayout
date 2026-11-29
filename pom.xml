@@ -42,7 +42,7 @@
 	<properties>
         <maven.compiler.release>25</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<rdf4j.version>4.3.12</rdf4j.version>
+		<rdf4j.version>6.1.0</rdf4j.version>
 		<slf4j.version>2.0.17</slf4j.version>
 		<logback.version>1.5.34</logback.version>
 	</properties>

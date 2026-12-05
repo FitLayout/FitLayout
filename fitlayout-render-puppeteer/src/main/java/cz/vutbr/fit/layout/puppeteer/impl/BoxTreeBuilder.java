@@ -14,6 +14,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.slf4j.Logger;
@@ -151,8 +152,7 @@ public class BoxTreeBuilder extends JSONBoxTreeBuilder
                 return file;
             }
         };
-        var futureOut = Executors.newSingleThreadExecutor().submit(outConsumer);
-                
+        
         //collect stderr to a string
         StreamConsumer errConsumer = new StreamConsumer(backend.getErrorStream())
         {
@@ -171,29 +171,58 @@ public class BoxTreeBuilder extends JSONBoxTreeBuilder
                 return builder.toString();                
             }
         };
-        var futureErr = Executors.newSingleThreadExecutor().submit(errConsumer);
 
-        //wait for the backend to finish
-        int exitCode = backend.waitFor();
-        //wait for collectors to finish
-        try {
-            futureOut.get();
-            futureErr.get();
-        } catch (ExecutionException e) {
-            throw new IOException(e);
-        }
+        //one executor per invocation for consuming the two output streams; shut down in finally
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try
+        {
+            var futureOut = executor.submit(outConsumer);
+            var futureErr = executor.submit(errConsumer);
+
+            //wait for the backend to finish
+            int exitCode = backend.waitFor();
+            //wait for collectors to finish
+            try {
+                futureOut.get();
+                futureErr.get();
+            } catch (ExecutionException e) {
+                throw new IOException(e);
+            }
         
-        if (exitCode != 0)
-        {
-            String msg = (String) errConsumer.getResult();
-            throw new IOException("Backend returned exit code " + exitCode + ": " + msg);
+            if (exitCode != 0)
+            {
+                String msg = (String) errConsumer.getResult();
+                throw new IOException("Backend returned exit code " + exitCode + ": " + msg);
+            }
+            else
+            {
+                //the backend succeeded; log any warnings it reported (e.g. extensions that failed to install)
+                String msg = (String) errConsumer.getResult();
+                if (msg != null)
+                {
+                    for (String line : msg.split("\\R"))
+                    {
+                        if (!line.isBlank())
+                            log.warn("Backend: {}", line);
+                    }
+                }
+            }
+            InputFile file = (InputFile) outConsumer.getResult();
+            if (file == null) //exit code 0 but no input obtained - this should not happen
+            {
+                throw new IOException("No page data obtained from backend");
+            }
+            return file;
         }
-        InputFile file = (InputFile) outConsumer.getResult();
-        if (file == null) //exit code 0 but no input obtained - this should not happen
+        finally
         {
-            throw new IOException("No page data obtained from backend");
+            //make sure the backend and the consumer threads do not outlive this invocation
+            //(e.g. when interrupted while waiting); destroying the process also closes
+            //its streams, which ends the blocked consumers
+            if (backend.isAlive())
+                backend.destroyForcibly();
+            executor.shutdownNow();
         }
-        return file;
     }
     
 }

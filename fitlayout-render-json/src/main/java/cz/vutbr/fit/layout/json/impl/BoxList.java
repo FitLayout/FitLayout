@@ -10,12 +10,15 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import cz.vutbr.fit.layout.api.UrlUtils;
+import cz.vutbr.fit.layout.impl.DefaultPage;
 import cz.vutbr.fit.layout.impl.DefaultContentImage;
 import cz.vutbr.fit.layout.json.parser.Attribute;
 import cz.vutbr.fit.layout.json.parser.BoxInfo;
@@ -49,6 +52,11 @@ import cz.vutbr.web.css.TermString;
 public class BoxList
 {
     private static Logger log = LoggerFactory.getLogger(BoxList.class);
+    
+    /** Detects fixed positioning in the box style */
+    private static final Pattern FIXED_POSITION = Pattern.compile("(^|;)\\s*position\\s*:\\s*fixed\\b");
+    /** Finds the overflow and overflow-y properties in the box style */
+    private static final Pattern OVERFLOW = Pattern.compile("(?:^|;)\\s*overflow(-y)?\\s*:([^;]*)");
     
     private static final int BOX_OFFSET = 1; //the index of the first real box in the list (excluding the artificial viewport)
     
@@ -114,15 +122,98 @@ public class BoxList
         box.setId(0);
         box.setTagName("viewport");
         box.setSourceNodeId("viewport");
-        box.setIntrinsicBounds(new Rectangular(0, 0,
-                Math.round(input.getPage().getWidth()), 
-                Math.round(input.getPage().getHeight())));
+        final int width = Math.round(input.getPage().getWidth());
+        int height = Math.round(input.getPage().getHeight());
+        final int contentHeight = getContentHeight(input);
+        if (contentHeight > height)
+        {
+            //The reported page height does not cover the content (e.g. the backend measured a body
+            //with only absolutely positioned content). The boxes outside of the viewport would
+            //be marked as invisible, so use the content height instead.
+            log.warn("Page height {} is smaller than the content height {}, using the content height",
+                    height, contentHeight);
+            height = contentHeight;
+            if (page instanceof DefaultPage)
+                ((DefaultPage) page).setHeight(height);
+        }
+        box.setIntrinsicBounds(new Rectangular(0, 0, width, height));
         box.applyIntrinsicBounds();
         box.setAbsolute(true);
         box.setFontFamily(JSONBoxTreeBuilder.DEFAULT_FONT_FAMILY);
         box.setColor(Color.BLACK);
         box.setBackgroundColor(Color.WHITE);
         return box;
+    }
+    
+    /**
+     * Computes the height of the page content as the lowest bottom edge of the boxes. Only the height
+     * is considered: content placed horizontally off-screen (e.g. hidden off-canvas menus) is common
+     * and it should remain outside of the viewport. Fixed-position elements and their contents are
+     * skipped because they are placed relative to the browser window, not to the content. Boxes
+     * inside elements that clip their overflow vertically are only considered up to the bottom
+     * of the clipping element.
+     * @param input the backend output
+     * @return the content height in pixels
+     */
+    private int getContentHeight(InputFile input)
+    {
+        int height = 0;
+        if (input.getBoxes() != null)
+        {
+            final List<String> fixedPaths = new ArrayList<>();
+            final List<String> clipPaths = new ArrayList<>();
+            final List<Integer> clipBottoms = new ArrayList<>();
+            for (BoxInfo boxInfo : input.getBoxes())
+            {
+                final String xpath = boxInfo.getXpath();
+                final String css = boxInfo.getCss();
+                if (xpath != null && fixedPaths.stream().anyMatch(xpath::startsWith))
+                    continue; //inside a fixed element
+                if (css != null && FIXED_POSITION.matcher(css).find())
+                {
+                    if (xpath != null)
+                        fixedPaths.add(xpath + "/");
+                    continue;
+                }
+                int bottom = Math.round(boxInfo.getY() + boxInfo.getHeight());
+                if (xpath != null)
+                {
+                    for (int i = 0; i < clipPaths.size(); i++)
+                    {
+                        if (xpath.startsWith(clipPaths.get(i)))
+                            bottom = Math.min(bottom, clipBottoms.get(i));
+                    }
+                    if (css != null && clipsVertically(css))
+                    {
+                        clipPaths.add(xpath + "/");
+                        clipBottoms.add(bottom);
+                    }
+                }
+                height = Math.max(height, bottom);
+            }
+        }
+        return height;
+    }
+    
+    /**
+     * Checks whether the box style clips the vertical overflow (the overflow-y value or the second
+     * value of the overflow shorthand is not 'visible').
+     * @param css the box style
+     * @return {@code true} when the vertical overflow is clipped
+     */
+    private boolean clipsVertically(String css)
+    {
+        final Matcher m = OVERFLOW.matcher(css);
+        String value = null;
+        while (m.find())
+        {
+            final String[] values = m.group(2).trim().split("\\s+");
+            if (m.group(1) == null) //the 'overflow' shorthand: the last value is the vertical one
+                value = values[values.length - 1];
+            else if (m.group(1).equals("-y"))
+                value = values[0];
+        }
+        return value != null && !value.equals("visible");
     }
     
     /**

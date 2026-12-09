@@ -23,7 +23,10 @@ public class CSSBorder extends Border
         TermColor tclr = style.getSpecifiedValue(TermColor.class, "border-"+side+"-color");
         TermLength width = style.getValue(TermLength.class, "border-"+side+"-width");
         CSSProperty.BorderStyle bst = style.getProperty("border-"+side+"-style");
-        if (bst != CSSProperty.BorderStyle.NONE && bst != CSSProperty.BorderStyle.HIDDEN)
+        // The style or width may be missing when the CSS parser rejected the border declaration
+        // (e.g. because of an unsupported color value): treat the border as not present then.
+        if (bst != null && width != null && width.getValue() != null
+                && bst != CSSProperty.BorderStyle.NONE && bst != CSSProperty.BorderStyle.HIDDEN)
         {
             switch (bst)
             {
@@ -41,7 +44,8 @@ public class CSSBorder extends Border
                     break;
             }
             setWidth(Math.round(width.getValue()));
-            setColor(Units.toColor(tclr.getValue()));
+            if (tclr != null && tclr.getValue() != null)
+                setColor(Units.toColor(tclr.getValue())); // otherwise keep the default color
         }
         
     }

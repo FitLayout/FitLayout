@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.StringReader;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -924,7 +926,16 @@ public class RDFStorage implements Closeable
 
     //=========================================================================================
     
-    private Value createValueFromObject(Object value, final ValueFactory vf)
+    /**
+     * Creates a literal from a Java value. Besides the primitive wrappers, this handles the number types
+     * produced by JSON binding (JSON-B maps a JSON number bound to {@code Object} to a {@link BigDecimal}):
+     * an integral number gives an integer literal (xsd:int, xsd:long or xsd:integer, depending on its size),
+     * a number with a fractional part gives xsd:double. Other objects give a plain string literal.
+     * @param value the value
+     * @param vf the value factory to use
+     * @return the created literal
+     */
+    protected static Value createValueFromObject(Object value, final ValueFactory vf)
     {
         final Value val;
         if (value instanceof Integer)
@@ -937,9 +948,33 @@ public class RDFStorage implements Closeable
             val = vf.createLiteral((double) value);
         else if (value instanceof Boolean)
             val = vf.createLiteral((boolean) value);
+        else if (value instanceof BigDecimal)
+        {
+            final BigDecimal dec = (BigDecimal) value;
+            if (dec.scale() <= 0) // integral JSON number (written without a fraction or exponent with a fraction)
+                val = createIntegerLiteral(dec.toBigInteger(), vf);
+            else
+                val = vf.createLiteral(dec.doubleValue());
+        }
+        else if (value instanceof BigInteger)
+            val = createIntegerLiteral((BigInteger) value, vf);
+        else if (value instanceof Short || value instanceof Byte)
+            val = vf.createLiteral(((Number) value).intValue());
+        else if (value instanceof Number)
+            val = vf.createLiteral(((Number) value).doubleValue());
         else
             val = vf.createLiteral(value.toString());
         return val;
+    }
+
+    private static Value createIntegerLiteral(BigInteger value, final ValueFactory vf)
+    {
+        if (value.bitLength() < 32)
+            return vf.createLiteral(value.intValue());
+        else if (value.bitLength() < 64)
+            return vf.createLiteral(value.longValue());
+        else
+            return vf.createLiteral(value);
     }
 
 }

@@ -25,11 +25,13 @@ import cz.vutbr.fit.layout.model.Artifact;
 import cz.vutbr.fit.layout.ontology.FL;
 import cz.vutbr.fit.layout.ontology.SEGM;
 import cz.vutbr.fit.layout.rdf.RDFArtifactRepository;
+import cz.vutbr.fit.layout.rdf.area.AreaPropertiesProvider;
 import cz.vutbr.fit.layout.rdf.model.RDFArea;
 import cz.vutbr.fit.layout.rdf.model.RDFAreaTree;
 
 /**
- * A service that adds complete text to every area in the RDF area tree.
+ * A service that adds complete text to every area in the RDF area tree. The text of a previous run
+ * is replaced.
  * 
  * @author burgetr
  */
@@ -37,17 +39,25 @@ public class CompleteTextProvider extends BaseArtifactService
 {
     private boolean leavesOnly;
     private String separator;
+    private boolean layoutSpaces;
 
     public CompleteTextProvider()
     {
         this.leavesOnly = false;
         this.separator = "%";
+        this.layoutSpaces = false;
     }
     
     public CompleteTextProvider(boolean leavesOnly, String separator)
     {
+        this(leavesOnly, separator, false);
+    }
+    
+    public CompleteTextProvider(boolean leavesOnly, String separator, boolean layoutSpaces)
+    {
         this.leavesOnly = leavesOnly;
         this.separator = separator;
+        this.layoutSpaces = layoutSpaces;
     }
     
     public boolean getLeavesOnly()
@@ -68,6 +78,16 @@ public class CompleteTextProvider extends BaseArtifactService
     public void setSeparator(String separator)
     {
         this.separator = separator;
+    }
+
+    public boolean getLayoutSpaces()
+    {
+        return layoutSpaces;
+    }
+
+    public void setLayoutSpaces(boolean layoutSpaces)
+    {
+        this.layoutSpaces = layoutSpaces;
     }
 
     @Override
@@ -93,7 +113,8 @@ public class CompleteTextProvider extends BaseArtifactService
     {
         return List.of(
                 new ParameterBoolean("leavesOnly", "Include only leaf areas"),
-                new ParameterString("separator", "Separator for text content (use % for space)", 0, 6));
+                new ParameterString("separator", "Separator for text content (use % for space)", 0, 6),
+                new ParameterBoolean("layoutSpaces", "Insert the separator only where the page layout shows a space or a break"));
     }
 
     @Override
@@ -124,14 +145,15 @@ public class CompleteTextProvider extends BaseArtifactService
             {
                 // the area concatenator for applying the separator
                 final String esep = separator.replace("%", " ");
-                final AreaConcatenator concat = new Concatenators.SeparatedAreaConcatenator(esep, Concatenators.getDefaultBoxConcatenator());
+                final AreaConcatenator concat = createConcatenator(esep);
                 // create a new model with the text content triples
                 Model model = (new DynamicModelFactory()).createEmptyModel();
                 recursiveAddText(((AreaTree) input).getRoot(), model, concat);
                 // insert the processedBy statement
                 model.add(input.getIri(), FL.processedBy, Values.literal(getId()));
-                // store the model in the context
+                // replace the text of a previous run and store the model in the context
                 var storage = ((RDFArtifactRepository) repo).getStorage();
+                storage.execSparqlUpdate(AreaPropertiesProvider.getRemoveQuery(input.getIri(), List.of(SEGM.text)));
                 storage.insertGraph(model, input.getIri());
                 return null;
             }
@@ -140,6 +162,20 @@ public class CompleteTextProvider extends BaseArtifactService
         }
         else
             throw new ServiceException("Source artifact not specified or not an RDF area tree");    
+    }
+    
+    /**
+     * Creates the area concatenator for the given separator and the current configuration.
+     * @param esep the separator
+     * @return the area concatenator
+     */
+    public AreaConcatenator createConcatenator(String esep)
+    {
+        if (layoutSpaces)
+            return new Concatenators.LayoutAreaConcatenator(
+                    new Concatenators.LayoutBoxConcatenator(esep, Concatenators.LayoutBoxConcatenator.DEFAULT_GAP_THRESHOLD));
+        else
+            return new Concatenators.SeparatedAreaConcatenator(esep, Concatenators.getDefaultBoxConcatenator());
     }
     
     private void recursiveAddText(Area root, Model model, AreaConcatenator concat)

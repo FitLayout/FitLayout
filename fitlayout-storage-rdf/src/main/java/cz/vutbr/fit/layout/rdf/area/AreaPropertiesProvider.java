@@ -212,7 +212,7 @@ public class AreaPropertiesProvider extends BaseArtifactService
     /**
      * A SPARQL update that removes the given properties of the areas of a tree from the tree context.
      */
-    static String getRemoveQuery(IRI treeIri, List<IRI> props)
+    public static String getRemoveQuery(IRI treeIri, List<IRI> props)
     {
         StringBuilder plist = new StringBuilder();
         for (IRI p : props)

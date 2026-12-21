@@ -290,6 +290,42 @@ public class AreaUtils
         return children;
     }
     
+    /**
+     * Finds the dominant box of an area: the box with the longest text among the boxes contained
+     * directly in the area ({@link Area#getBoxes()}); the first one in the document order
+     * when several boxes have the same text length. Only text boxes count for the text length
+     * (the same text as stored in {@code box:text}). The dominant box represents the style properties
+     * that are only available on boxes (color, font family, HTML tag name).
+     * @param area the area to examine
+     * @return the dominant box or {@code null} when the area contains no boxes
+     */
+    public static Box getDominantBox(Area area)
+    {
+        Box best = null;
+        int bestLen = -1;
+        for (Box box : area.getBoxes())
+        {
+            final int len = textLength(box);
+            if (best == null || len > bestLen || (len == bestLen && box.getOrder() < best.getOrder()))
+            {
+                best = box;
+                bestLen = len;
+            }
+        }
+        return best;
+    }
+
+    private static int textLength(Box box)
+    {
+        if (box.getType() == Box.Type.TEXT_CONTENT)
+        {
+            final String text = box.getText();
+            return (text == null) ? 0 : text.length();
+        }
+        else
+            return 0;
+    }
+
     public static float statRound(float value)
     {
         final float f = 100000f;

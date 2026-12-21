@@ -35,7 +35,9 @@ public class BrowserCli implements Runnable
     protected int height = 800;
     
     @Option(order = 3, names = {"-P", "--persistence"}, paramLabel = "value",
-            description = "Content downloading persistence: 0 (quick), 1 (standard), 2 (wait longer), 3 (get as much as possible)")
+            description = "Page loading persistence: 0 = quick snapshot (DOMContentLoaded, max 10 s, no scrolling), "
+                + "1 = standard (load event, max 15 s, max 5 scroll steps), 2 = wait longer (network idle, max 15 s, max 20 scroll steps), "
+                + "3 = as much as possible (network idle, max 50 s, max 20 scroll steps)")
     protected int persistence = 1;
     
     @Option(order = 4, names = {"-s", "--screenshot"}, paramLabel = "value",

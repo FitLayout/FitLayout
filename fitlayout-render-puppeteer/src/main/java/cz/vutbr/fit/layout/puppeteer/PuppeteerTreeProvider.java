@@ -95,7 +95,14 @@ public class PuppeteerTreeProvider extends BaseArtifactService
         ret.add(new ParameterString("url", "The URL of the document to render", 1, 4096));
         ret.add(new ParameterInt("width", 10, 9999));
         ret.add(new ParameterInt("height", 10, 9999));
-        ret.add(new ParameterInt("persist", 0, 3));
+        ret.add(new ParameterInt("persist",
+                "Page loading persistence (how long to wait for the page before the box tree is taken): "
+                + "0 = quick snapshot: DOMContentLoaded (max 10 s), no scrolling, a page hidden by an anti-flicker snippet is forced visible; "
+                + "1 = standard: load event (max 15 s), scrolling (max 5 steps); "
+                + "2 = wait longer: at most 2 network connections for 500 ms (max 15 s), scrolling (max 20 steps); "
+                + "3 = as much as possible: no network connections for 500 ms (max 50 s), scrolling (max 20 steps). "
+                + "Levels 1-3 also wait (max 5 s) until an anti-flicker snippet reveals the page.",
+                0, 3));
         ret.add(new ParameterBoolean("acquireImages"));
         ret.add(new ParameterBoolean("includeScreenshot"));
         return ret;

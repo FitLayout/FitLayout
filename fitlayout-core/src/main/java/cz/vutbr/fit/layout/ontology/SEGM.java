@@ -119,6 +119,19 @@ public class SEGM {
 	public static final IRI discriminator;
 
 	/**
+	 * effectiveBackgroundColor
+	 * <p>
+	 * {@code http://fitlayout.github.io/ontology/segmentation.owl#effectiveBackgroundColor}.
+	 * <p>
+	 * The background color of an area as displayed (#rrggbb): the background color of the nearest
+	 * ancestor-or-self area that has one, white at the root. box:backgroundColor is the area's own
+	 * background.
+	 *
+	 * @see <a href="http://fitlayout.github.io/ontology/segmentation.owl#effectiveBackgroundColor">effectiveBackgroundColor</a>
+	 */
+	public static final IRI effectiveBackgroundColor;
+
+	/**
 	 * hasAreaTree
 	 * <p>
 	 * {@code http://fitlayout.github.io/ontology/segmentation.owl#hasAreaTree}.
@@ -345,6 +358,7 @@ public class SEGM {
 		containsArea = factory.createIRI(SEGM.NAMESPACE, "containsArea");
 		containsBox = factory.createIRI(SEGM.NAMESPACE, "containsBox");
 		discriminator = factory.createIRI(SEGM.NAMESPACE, "discriminator");
+		effectiveBackgroundColor = factory.createIRI(SEGM.NAMESPACE, "effectiveBackgroundColor");
 		hasAreaTree = factory.createIRI(SEGM.NAMESPACE, "hasAreaTree");
 		hasRelatedRect = factory.createIRI(SEGM.NAMESPACE, "hasRelatedRect");
 		hasRelationType = factory.createIRI(SEGM.NAMESPACE, "hasRelationType");

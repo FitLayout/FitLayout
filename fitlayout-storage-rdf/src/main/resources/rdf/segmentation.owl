@@ -271,6 +271,18 @@
     
 
 
+    <!-- http://fitlayout.github.io/ontology/segmentation.owl#effectiveBackgroundColor -->
+
+    <owl:DatatypeProperty rdf:about="http://fitlayout.github.io/ontology/segmentation.owl#effectiveBackgroundColor">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="http://fitlayout.github.io/ontology/segmentation.owl#Area"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:comment>The background color of an area as displayed (#rrggbb): the background color of the nearest ancestor-or-self area that has one, white at the root. box:backgroundColor is the area&apos;s own background.</rdfs:comment>
+        <rdfs:label>effectiveBackgroundColor</rdfs:label>
+    </owl:DatatypeProperty>
+    
+
+
     <!-- http://fitlayout.github.io/ontology/segmentation.owl#name -->
 
     <owl:DatatypeProperty rdf:about="http://fitlayout.github.io/ontology/segmentation.owl#name">

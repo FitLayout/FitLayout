@@ -23,6 +23,7 @@ import cz.vutbr.fit.layout.provider.VisualBoxTreeProvider;
 import cz.vutbr.fit.layout.puppeteer.PuppeteerTreeProvider;
 import cz.vutbr.fit.layout.rdf.RDFArtifactRepository;
 import cz.vutbr.fit.layout.rdf.RDFTaggerConfig;
+import cz.vutbr.fit.layout.rdf.area.AreaPropertiesProvider;
 import cz.vutbr.fit.layout.rdf.text.CompleteTextProvider;
 import cz.vutbr.fit.layout.segm.BasicSegmProvider;
 import cz.vutbr.fit.layout.segm.op.CollapseAreasOperator;
@@ -131,6 +132,8 @@ public class FLConfig
         
         //complete text extension
         sm.addArtifactService(new CompleteTextProvider());
+        //area style properties
+        sm.addArtifactService(new AreaPropertiesProvider());
         
         //use RDF storage as the artifact repository
         if (repo != null)

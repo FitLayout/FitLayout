@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import cz.vutbr.fit.layout.api.AreaUtils;
 import cz.vutbr.fit.layout.model.Area;
 import cz.vutbr.fit.layout.model.Box;
 import cz.vutbr.fit.layout.model.ChunkSet;
@@ -50,6 +51,26 @@ public class DefaultTextChunk extends DefaultContentRect implements TextChunk
         fontFamily = "";
     }
     
+    /**
+     * Creates a chunk for a whole source area. The dominant box of the area
+     * ({@link AreaUtils#getDominantBox(Area)}) is used as the source box that defines
+     * the chunk color and font family.
+     * @param r the chunk bounds
+     * @param sourceArea the source area
+     */
+    public DefaultTextChunk(Rectangular r, Area sourceArea)
+    {
+        this(r, sourceArea, AreaUtils.getDominantBox(sourceArea));
+    }
+    
+    /**
+     * Creates a chunk from a source area and a given source box that defines the chunk color
+     * and font family.
+     * @param r the chunk bounds
+     * @param sourceArea the source area
+     * @param sourceBox the source box; when {@code null}, the default color (black) and
+     * an empty font family are used
+     */
     public DefaultTextChunk(Rectangular r, Area sourceArea, Box sourceBox)
     {
         text = "";
@@ -60,8 +81,16 @@ public class DefaultTextChunk extends DefaultContentRect implements TextChunk
         tags = new HashMap<>();
         //addBox(sourceBox); //the box is used for computing the text color of the area (e.g. in AreaStyle)
         copyStyle(sourceArea);
-        color = sourceBox.getColor();
-        fontFamily = sourceBox.getFontFamily();
+        if (sourceBox != null)
+        {
+            color = sourceBox.getColor();
+            fontFamily = sourceBox.getFontFamily();
+        }
+        else
+        {
+            color = Color.BLACK;
+            fontFamily = "";
+        }
     }
 
     @Override

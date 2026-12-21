@@ -12,7 +12,6 @@ import java.util.Map;
 import cz.vutbr.fit.layout.api.Concatenators;
 import cz.vutbr.fit.layout.impl.DefaultTextChunk;
 import cz.vutbr.fit.layout.model.Area;
-import cz.vutbr.fit.layout.model.Box;
 import cz.vutbr.fit.layout.model.Tag;
 import cz.vutbr.fit.layout.model.TextChunk;
 
@@ -66,8 +65,8 @@ public class LeafAreaChunksSource extends ChunksSource
             String text = area.getText(Concatenators.getDefaultAreaConcatenator());
             if (!text.isEmpty())
             {
-                Box box = area.getBoxes().get(0); // use the first box as the source
-                DefaultTextChunk newChunk = new DefaultTextChunk(area.getBounds(), area, box);
+                // the dominant box of the area defines the color and font family
+                DefaultTextChunk newChunk = new DefaultTextChunk(area.getBounds(), area);
                 newChunk.setId(idcnt++);
                 newChunk.setText(text);
                 

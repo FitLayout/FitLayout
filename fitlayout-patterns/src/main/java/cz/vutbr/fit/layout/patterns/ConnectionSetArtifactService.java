@@ -9,13 +9,12 @@ import java.util.Collection;
 
 import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.Model;
-import org.eclipse.rdf4j.model.util.Values;
 
 import cz.vutbr.fit.layout.api.ServiceException;
 import cz.vutbr.fit.layout.impl.BaseArtifactService;
 import cz.vutbr.fit.layout.model.AreaConnection;
-import cz.vutbr.fit.layout.ontology.FL;
 import cz.vutbr.fit.layout.rdf.RDFArtifactRepository;
+import cz.vutbr.fit.layout.rdf.ServiceRecords;
 
 /**
  * Base implementation that provides storing connections to a RDF repository.
@@ -41,9 +40,10 @@ public abstract class ConnectionSetArtifactService extends BaseArtifactService
             // create the subgraph with connections
             ConnectionSetModelBuilder builder = new ConnectionSetModelBuilder(rdfRepo.getIriFactory());
             final Model graph = builder.createModel(artifactIri, cons);
-            // insert the processedBy statement
-            graph.add(artifactIri, FL.processedBy, Values.literal(getId()));
-            // insert the subgraph into the repository
+            // the processedBy statement and the record of the parameters used
+            ServiceRecords.addRecord(graph, artifactIri, this);
+            // insert the subgraph into the repository (replacing the previous record)
+            rdfRepo.getStorage().execSparqlUpdate(ServiceRecords.getRemoveQuery(artifactIri, getId()));
             rdfRepo.getStorage().insertGraph(graph, artifactIri);
         }
         else

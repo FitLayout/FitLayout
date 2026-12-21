@@ -73,6 +73,16 @@
     
 
 
+    <!-- http://fitlayout.github.io/ontology/fitlayout.owl#processedWith -->
+
+    <owl:ObjectProperty rdf:about="http://fitlayout.github.io/ontology/fitlayout.owl#processedWith">
+        <rdfs:domain rdf:resource="http://fitlayout.github.io/ontology/fitlayout.owl#Artifact"/>
+        <rdfs:comment>A record of a service that (post-)processed the artifact: the service ID (fl:service), the time (fl:createdOn) and the parameters used (fl:param with fl:paramName and fl:paramValue). Complements fl:processedBy.</rdfs:comment>
+        <rdfs:label>processedWith</rdfs:label>
+    </owl:ObjectProperty>
+    
+
+
     <!-- http://fitlayout.github.io/ontology/fitlayout.owl#param -->
 
     <owl:ObjectProperty rdf:about="http://fitlayout.github.io/ontology/fitlayout.owl#param">

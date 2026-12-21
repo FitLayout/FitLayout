@@ -22,9 +22,9 @@ import cz.vutbr.fit.layout.impl.ParameterString;
 import cz.vutbr.fit.layout.model.Area;
 import cz.vutbr.fit.layout.model.AreaTree;
 import cz.vutbr.fit.layout.model.Artifact;
-import cz.vutbr.fit.layout.ontology.FL;
 import cz.vutbr.fit.layout.ontology.SEGM;
 import cz.vutbr.fit.layout.rdf.RDFArtifactRepository;
+import cz.vutbr.fit.layout.rdf.ServiceRecords;
 import cz.vutbr.fit.layout.rdf.area.AreaPropertiesProvider;
 import cz.vutbr.fit.layout.rdf.model.RDFArea;
 import cz.vutbr.fit.layout.rdf.model.RDFAreaTree;
@@ -149,11 +149,12 @@ public class CompleteTextProvider extends BaseArtifactService
                 // create a new model with the text content triples
                 Model model = (new DynamicModelFactory()).createEmptyModel();
                 recursiveAddText(((AreaTree) input).getRoot(), model, concat);
-                // insert the processedBy statement
-                model.add(input.getIri(), FL.processedBy, Values.literal(getId()));
+                // the processedBy statement and the record of the parameters used
+                ServiceRecords.addRecord(model, input.getIri(), this);
                 // replace the text of a previous run and store the model in the context
                 var storage = ((RDFArtifactRepository) repo).getStorage();
                 storage.execSparqlUpdate(AreaPropertiesProvider.getRemoveQuery(input.getIri(), List.of(SEGM.text)));
+                storage.execSparqlUpdate(ServiceRecords.getRemoveQuery(input.getIri(), getId()));
                 storage.insertGraph(model, input.getIri());
                 return null;
             }

@@ -121,6 +121,19 @@ public class FL {
 	public static final IRI processedBy;
 
 	/**
+	 * processedWith
+	 * <p>
+	 * {@code http://fitlayout.github.io/ontology/fitlayout.owl#processedWith}.
+	 * <p>
+	 * A record of a service that (post-)processed the artifact: the service ID
+	 * (fl:service), the time (fl:createdOn) and the parameters used (fl:param
+	 * with fl:paramName and fl:paramValue). Complements fl:processedBy.
+	 *
+	 * @see <a href="http://fitlayout.github.io/ontology/fitlayout.owl#processedWith">processedWith</a>
+	 */
+	public static final IRI processedWith;
+
+	/**
 	 * SavedQuery
 	 * <p>
 	 * {@code http://fitlayout.github.io/ontology/fitlayout.owl#SavedQuery}.
@@ -165,6 +178,7 @@ public class FL {
 		paramName = factory.createIRI(FL.NAMESPACE, "paramName");
 		paramValue = factory.createIRI(FL.NAMESPACE, "paramValue");
 		processedBy = factory.createIRI(FL.NAMESPACE, "processedBy");
+		processedWith = factory.createIRI(FL.NAMESPACE, "processedWith");
 		SavedQuery = factory.createIRI(FL.NAMESPACE, "SavedQuery");
 		service = factory.createIRI(FL.NAMESPACE, "service");
 		Tagger = factory.createIRI(FL.NAMESPACE, "Tagger");

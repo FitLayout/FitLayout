@@ -25,10 +25,10 @@ import cz.vutbr.fit.layout.model.Artifact;
 import cz.vutbr.fit.layout.model.Box;
 import cz.vutbr.fit.layout.model.Color;
 import cz.vutbr.fit.layout.ontology.BOX;
-import cz.vutbr.fit.layout.ontology.FL;
 import cz.vutbr.fit.layout.ontology.SEGM;
 import cz.vutbr.fit.layout.rdf.RDFArtifactRepository;
 import cz.vutbr.fit.layout.rdf.Serialization;
+import cz.vutbr.fit.layout.rdf.ServiceRecords;
 import cz.vutbr.fit.layout.rdf.StorageException;
 import cz.vutbr.fit.layout.rdf.model.RDFArea;
 import cz.vutbr.fit.layout.rdf.model.RDFAreaTree;
@@ -141,12 +141,13 @@ public class AreaPropertiesProvider extends BaseArtifactService
                 final IRI treeIri = input.getIri();
                 Model model = (new DynamicModelFactory()).createEmptyModel();
                 addProperties(((AreaTree) input).getRoot(), a -> ((RDFArea) a).getIri(), model);
-                model.add(treeIri, FL.processedBy, Values.literal(getId()));
+                ServiceRecords.addRecord(model, treeIri, this);
                 var storage = ((RDFArtifactRepository) repo).getStorage();
                 try {
                     final List<IRI> props = getWrittenProperties();
                     if (!props.isEmpty())
                         storage.execSparqlUpdate(getRemoveQuery(treeIri, props));
+                    storage.execSparqlUpdate(ServiceRecords.getRemoveQuery(treeIri, getId()));
                     storage.insertGraph(model, treeIri);
                 } catch (StorageException e) {
                     throw new ServiceException(e);

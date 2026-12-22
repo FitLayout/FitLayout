@@ -120,7 +120,7 @@ public class AreaConnectionProvider extends ConnectionSetArtifactService
         ret.add(new ParameterFloat("minRelationWeight", 
                 "Minimal required weight of extracted relations", -1000.0f, 1000.0f));
         ret.add(new ParameterString("method", 
-                "Used analysis method {symmetric, aligned, knn, visibility}", 1, 32));
+                "Used analysis method {symmetric, aligned, knn, visibility, textLines}", 1, 32));
         ret.add(new ParameterInt("maxDistance",
                 "Maximum distance for area connections", 1, 10000));
         ret.add(new ParameterInt("k",
@@ -185,8 +185,10 @@ public class AreaConnectionProvider extends ConnectionSetArtifactService
                 return extractConnectionsKNN(input, page);
             case "visibility":
                 return extractConnectionsVisibility(input, page);
+            case "textLines":
+                return extractConnectionsTextLines(input, page);
             default:
-                throw new ServiceException("Unsupported analysis method, use {symmetric, aligned, knn, visibility}");
+                throw new ServiceException("Unsupported analysis method, use {symmetric, aligned, knn, visibility, textLines}");
         }
     }
     
@@ -318,6 +320,15 @@ public class AreaConnectionProvider extends ConnectionSetArtifactService
         }
         
         return ret;
+    }
+
+    public Collection<AreaConnection> extractConnectionsTextLines(AreaTree input, Page page)
+    {
+        List<ContentRect> leafAreas = new ArrayList<>();
+        findLeafAreas(input.getRoot(), leafAreas);
+        RelationAnalyzerTextLines ra = new RelationAnalyzerTextLines(leafAreas);
+        ra.extractConnections();
+        return ra.getConnections();
     }
 
 }

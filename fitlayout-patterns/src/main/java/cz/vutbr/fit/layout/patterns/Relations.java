@@ -25,6 +25,8 @@ public class Relations
     public static final Relation BELOW = new DefaultRelation("below");
     public static final Relation ABOVE = new DefaultRelation("above").setInverse(BELOW);
     public static final Relation LINEBELOW = new DefaultRelation("lineBelow");
+    /** On the right on the same line within a gap limit ({@link RelationAnalyzerTextLines}) */
+    public static final Relation ONRIGHT = new DefaultRelation("onRight");
     
     // generic relations
     public static final Relation HASNEIGHBOR = new DefaultRelation("hasNeighbor");

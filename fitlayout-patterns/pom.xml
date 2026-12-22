@@ -36,6 +36,11 @@
 			<groupId>cz.vutbr.fit.layout</groupId>
 			<artifactId>fitlayout-storage-rdf</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 </project>

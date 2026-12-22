@@ -8,6 +8,7 @@ package cz.vutbr.fit.layout.impl;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -31,6 +32,7 @@ public class DefaultTextChunk extends DefaultContentRect implements TextChunk
     private ChunkSet chunkSet;
     private String text;
     private Area sourceArea;
+    private List<Area> sourceAreas;
     private Box sourceBox;
     private String fontFamily;
     private Color color;
@@ -136,7 +138,36 @@ public class DefaultTextChunk extends DefaultContentRect implements TextChunk
     public void setSourceArea(Area sourceArea)
     {
         this.sourceArea = sourceArea;
+        this.sourceAreas = null;
         copyStyle(sourceArea);
+    }
+
+    @Override
+    public List<Area> getSourceAreas()
+    {
+        if (sourceAreas != null)
+            return sourceAreas;
+        else
+            return TextChunk.super.getSourceAreas();
+    }
+
+    /**
+     * Sets the list of source areas (e.g. the lines of a wrapped text). The first area becomes
+     * the source area ({@link #getSourceArea()}); the chunk style is not changed.
+     * @param areas the source areas in their order
+     */
+    public void setSourceAreas(List<Area> areas)
+    {
+        if (areas == null || areas.isEmpty())
+        {
+            this.sourceAreas = null;
+            this.sourceArea = null;
+        }
+        else
+        {
+            this.sourceAreas = List.copyOf(areas);
+            this.sourceArea = areas.get(0);
+        }
     }
 
     @Override

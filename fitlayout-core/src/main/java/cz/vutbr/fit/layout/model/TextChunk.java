@@ -5,6 +5,8 @@
  */
 package cz.vutbr.fit.layout.model;
 
+import java.util.List;
+
 /**
  * An rectangular area representing a text chunk. The text of the chunk is not given by boxes;
  * it is specified explicitly.
@@ -43,6 +45,18 @@ public interface TextChunk extends ContentRect, Taggable
      * @return the source area
      */
     public Area getSourceArea();
+
+    /**
+     * Gets all the source areas the chunk was extracted from, in their order (e.g. the lines
+     * of a wrapped text). The first one is the {@link #getSourceArea()}.
+     * @return the list of source areas; a single source area by default, an empty list when
+     * there is no source area.
+     */
+    public default List<Area> getSourceAreas()
+    {
+        final Area a = getSourceArea();
+        return (a == null) ? List.of() : List.of(a);
+    }
 
     /**
      * Gets the source box the chunk was extracted from.

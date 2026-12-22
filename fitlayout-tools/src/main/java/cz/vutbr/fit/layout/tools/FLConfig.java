@@ -37,6 +37,7 @@ import cz.vutbr.fit.layout.segm.op.SortByPositionOperator;
 import cz.vutbr.fit.layout.segm.op.SuperAreaOperator;
 import cz.vutbr.fit.layout.segm.op.TagByAttributeOperator;
 import cz.vutbr.fit.layout.text.chunks.LeafAreaChunksProvider;
+import cz.vutbr.fit.layout.text.chunks.TextBlocksProvider;
 import cz.vutbr.fit.layout.text.chunks.TextChunksProvider;
 import cz.vutbr.fit.layout.text.chunks.WordsChunksProvider;
 import cz.vutbr.fit.layout.text.op.TagEntitiesOperator;
@@ -91,6 +92,7 @@ public class FLConfig
         
         //simple text chunks extractors
         sm.addArtifactService(new LeafAreaChunksProvider());
+        sm.addArtifactService(new TextBlocksProvider());
         sm.addArtifactService(new WordsChunksProvider());
         
         //text module when the tags are configured in the repo metadata

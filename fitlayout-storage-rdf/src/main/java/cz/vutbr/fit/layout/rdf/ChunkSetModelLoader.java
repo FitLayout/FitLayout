@@ -5,10 +5,13 @@
  */
 package cz.vutbr.fit.layout.rdf;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -37,6 +40,7 @@ import cz.vutbr.fit.layout.ontology.FL;
 import cz.vutbr.fit.layout.ontology.SEGM;
 import cz.vutbr.fit.layout.rdf.model.RDFAreaTree;
 import cz.vutbr.fit.layout.rdf.model.RDFChunkSet;
+import cz.vutbr.fit.layout.rdf.model.RDFOrderedResource;
 import cz.vutbr.fit.layout.rdf.model.RDFPage;
 import cz.vutbr.fit.layout.rdf.model.RDFTextChunk;
 
@@ -139,6 +143,7 @@ public class ChunkSetModelLoader extends ModelLoaderBase implements ModelLoader
         chunk.setId(next_id++);
         Map<IRI, Float> tagSupport = new HashMap<>(); //tagUri->support
         RDFTextStyle style = new RDFTextStyle();
+        List<Area> sourceAreas = new ArrayList<>();
         
         try (RepositoryResult<Statement> result = con.getStatements(iri, null, null, csetIri)) {
             for (Statement st : result)
@@ -175,7 +180,11 @@ public class ChunkSetModelLoader extends ModelLoaderBase implements ModelLoader
                     {
                         final Area a = sourceAreaTree.findAreaByIri((IRI) value);
                         if (a != null)
-                            chunk.setSourceArea(a);
+                        {
+                            if (sourceAreas.isEmpty())
+                                chunk.setSourceArea(a);
+                            sourceAreas.add(a);
+                        }
                         else
                             log.error("hasSourceArea points to a non-existent area {}", value.toString());
                     }                
@@ -249,6 +258,12 @@ public class ChunkSetModelLoader extends ModelLoaderBase implements ModelLoader
                     additionalStatements.add(st);
                 }
             }
+        }
+        if (sourceAreas.size() > 1)
+        {
+            // several source areas (e.g. the lines of a text block): restore their document order
+            sourceAreas.sort(Comparator.comparingInt(a -> (a instanceof RDFOrderedResource) ? ((RDFOrderedResource) a).getDocumentOrder() : 0));
+            chunk.setSourceAreas(sourceAreas);
         }
         chunk.setTextStyle(style.toTextStyle());
         return chunk;

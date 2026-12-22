@@ -17,6 +17,7 @@ import org.eclipse.rdf4j.model.impl.SimpleValueFactory;
 import org.eclipse.rdf4j.model.vocabulary.RDF;
 import org.eclipse.rdf4j.model.vocabulary.RDFS;
 
+import cz.vutbr.fit.layout.model.Area;
 import cz.vutbr.fit.layout.model.Artifact;
 import cz.vutbr.fit.layout.model.ChunkSet;
 import cz.vutbr.fit.layout.model.Tag;
@@ -93,9 +94,9 @@ public class ChunkSetModelBuilder extends ModelBuilderBase implements ModelBuild
         graph.add(ciri, BOX.fontFamily, vf.createLiteral(chunk.getFontFamily()));
         addTextStyle(graph, ciri, chunk);
         
-        if (chunk.getSourceArea() != null)
+        for (Area area : chunk.getSourceAreas())
         {
-            final IRI areaIri = getAreaIri(chunk.getSourceArea().getAreaTree().getIri(), chunk.getSourceArea());
+            final IRI areaIri = getAreaIri(area.getAreaTree().getIri(), area);
             graph.add(ciri, SEGM.hasSourceArea, areaIri);
         }
         if (chunk.getSourceBox() != null)
